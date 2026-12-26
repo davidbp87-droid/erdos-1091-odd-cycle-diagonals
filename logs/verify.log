@@ -1,0 +1,5 @@
+wheel_W5: n=6 e=10 tri=0 chi=4 d=2 (subset-DP) d=2 (permutations) OK
+grotzsch_mycielski: n=11 e=20 tri=0 chi=4 d=9 (subset-DP) d=9 (permutations) OK
+clebsch_folded5cube: n=16 e=40 tri=0 chi=4 d=20 (subset-DP) OK
+negative control (wheel d!=3) OK
+PASS
