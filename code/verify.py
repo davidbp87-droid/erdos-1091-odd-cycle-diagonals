@@ -49,12 +49,19 @@ def colorable(n,edges,K):
                 col[v]=-1
         return False
     return bt(0)
-for name,g in graphs.items():
-    n,edges=g["n"],[tuple(e) for e in g["edges"]]; es=set(edges)
+def tri_k4_counts(n,edges):
+    # BUG FIX (2026-12-27, reviewer): edge list is not sorted, so the
+    # lookup set must store sorted pairs; previously es=set(edges) with
+    # sorted-pair lookups never fired and the wheel reported 0 triangles.
+    es={tuple(sorted(e)) for e in edges}
     tri=sum(1 for t in itertools.combinations(range(n),3)
             if all(tuple(sorted(p)) in es for p in itertools.combinations(t,2)))
     k4=sum(1 for t in itertools.combinations(range(n),4)
            if all(tuple(sorted(p)) in es for p in itertools.combinations(t,2)))
+    return tri,k4
+for name,g in graphs.items():
+    n,edges=g["n"],[tuple(e) for e in g["edges"]]
+    tri,k4=tri_k4_counts(n,edges)
     assert tri==g["triangles"] and k4==g["K4"]==0
     assert colorable(n,edges,4) and not colorable(n,edges,3)
     col=g["coloring"]; assert all(col[u]!=col[v] for u,v in edges)
@@ -63,8 +70,14 @@ for name,g in graphs.items():
     if n<=11:
         d1=d_perm(n,edges); assert d1==d2; msg+=f" d={d1} (permutations)"
     print(msg,"OK")
-# negative control: add a diagonal-rich edge / tamper d
+# negative controls
 g=graphs["wheel_W5"]
 assert d_subset(g["n"],[tuple(e) for e in g["edges"]])!=3
 print("negative control (wheel d!=3) OK")
+# triangle/K4 checks must actually fire (regression for the sorted-pair bug):
+assert tri_k4_counts(g["n"],[tuple(e) for e in g["edges"]])==(5,0), "pentagonal wheel has 5 triangles, not 0"
+assert tri_k4_counts(g["n"],[(v,u) for u,v in g["edges"]])==(5,0), "reversed edge list must give same counts"
+assert tri_k4_counts(4,list(itertools.combinations(range(4),2)))==(4,1), "K4 control"
+assert tri_k4_counts(3,[(2,1),(1,0),(0,2)])==(1,0), "single reversed triangle control"
+print("negative controls (triangle/K4 detection fires; wheel=5 triangles) OK")
 print("PASS")

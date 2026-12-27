@@ -20,7 +20,7 @@ K4-free χ(G)=4 graphs. We compute d for the smallest triangle-free
 
 | graph | n | edges | triangles | χ | d(G) |
 |-------|---|-------|-----------|---|------|
-| pentagonal wheel W5 | 6 | 10 | 0 | 4 | **2** |
+| pentagonal wheel W5 | 6 | 10 | 5 | 4 | **2** |
 | Grötzsch/Mycielski | 11 | 20 | 0 | 4 | **9** |
 | Clebsch (folded 5-cube) | 16 | 40 | 0 | 4 | **20** |
 
@@ -48,3 +48,12 @@ located (Mycielski vertex counts A083329 are a different quantity).
 Zenodo/DataCite by problem number and erdosproblemaday Dec-2026
 claims: none located for #1091. Chvátal/Goedgebeur catalogue
 literature declared. Negative searches are not a priority proof.
+
+Correction (2026-12-27, reviewer): the pentagonal wheel has 5 triangles,
+not 0 as an earlier version of this table stated. The bug was in
+code/verify.py, which looked up sorted pairs in an unsorted edge set,
+so its triangle/K4 checks never fired; the edge set is now built from
+sorted pairs, data/graphs.json records 5 triangles for the wheel, and
+negative controls assert the counts fire (wheel (5,0) even with the
+edge list reversed, K4 (4,1)). The d(G) values 2, 9, 20 are unaffected
+and were reproduced by the reviewer.
